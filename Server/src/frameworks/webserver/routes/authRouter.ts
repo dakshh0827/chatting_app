@@ -11,31 +11,31 @@ import cloudStorageServiceInt from "../../../application/services/cloudStorageSe
 import s3StorageServiceImpl from "../../services/s3StorageServiceImpl";
 import authorize from "../middleware/authorize";
 import config from "../../../config";
-// Create a multer instance to handle form data
+
 const upload = multer();
 
 const authRouter = (router: Router) => {
 
     const controller = authController(
-        authRepositoryInt, authRepositoryImpl, otpServiceInt, otpServices, authServiceInt, authServiceImp,
-        cloudStorageServiceInt, s3StorageServiceImpl
+        authRepositoryInt,
+        authRepositoryImpl,
+        otpServiceInt,
+        otpServices,
+        authServiceInt,
+        authServiceImp,
+        cloudStorageServiceInt,
+        s3StorageServiceImpl
     );
 
-    // Route for Google authentication
-    router.route('/google-auth/:token').get(controller.googleAuth);
+    // ✅ FIXED Google Auth Route
+    router.route('/google-auth').post(controller.googleAuth);
 
-    // Route for user registration
     router.route('/register').post(controller.register);
-
     router.route('/login').post(controller.passwordLogin);
     router.route('/logout').post(controller.logOut);
-
     router.route('/register/otp-verification').post(controller.veryOtpAndRegister);
 
-
-    // Additional route
     router.get('/', authorize([config.authRoles.user]), (req: Request, res: Response) => {
-
         res.send('This is the router auth');
     });
 
